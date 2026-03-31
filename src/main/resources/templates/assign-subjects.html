@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assign Subjects to Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a; --border: rgba(255,255,255,0.08); --accent: #6c63ff; --text: #e8eaf0; --muted: #8890a8; }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+        .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 600px; overflow: hidden; }
+        .form-header { background: linear-gradient(135deg, #10b981, #34d399); padding: 28px; text-align: center; }
+        .form-header h4 { font-weight: 700; font-size: 1.3rem; margin: 0; color: #fff; }
+        .form-body { padding: 30px; }
+        .btn-submit { background: linear-gradient(135deg, #10b981, #34d399); color: #fff; border: none; border-radius: 10px; padding: 12px; font-weight: 600; width: 100%; transition: opacity .2s, transform .2s; }
+        .btn-submit:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+        .btn-back { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-weight: 500; width: 100%; transition: color .2s; }
+        .btn-back:hover { color: var(--text); }
+        .section-title { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #10b981; margin: 24px 0 14px; border-top: 1px solid var(--border); padding-top: 20px; }
+        
+        .subject-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; transition: border-color .2s; }
+        .subject-card:hover { border-color: #34d399; }
+        .sc-info h6 { margin: 0 0 2px; font-weight: 600; }
+        .sc-info p { margin: 0; font-size: .8rem; color: var(--muted); }
+        
+        /* Custom Checkbox */
+        .form-check-input { width: 1.3em; height: 1.3em; background-color: var(--surface); border-color: var(--muted); }
+        .form-check-input:checked { background-color: #10b981; border-color: #10b981; }
+    </style>
+</head>
+<body>
+<div class="form-card">
+    <div class="form-header">
+        <h4><i class="fa-solid fa-list-check me-2"></i>Subject Assignment</h4>
+        <p class="mb-0 text-white opacity-75 small" th:text="'Managing courses for ' + ${student.name}">Student Name</p>
+    </div>
+    <div class="form-body">
+        <form th:action="@{/assign-subjects/{id}(id=${student.id})}" method="post">
+            
+            <div class="section-title">Enrolled Program: <strong class="text-white" th:text="${student.course}"></strong></div>
+            
+            <div th:if="${allSubjects.size() == 0}" class="text-center text-muted small py-4">
+                <i class="fa-solid fa-info-circle mb-2 d-block fs-3 opacity-50"></i>
+                No subjects are available in the system yet. Please add subjects first.
+            </div>
+
+            <div th:each="subj : ${allSubjects}" class="subject-card">
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" name="subjectIds" th:value="${subj.id}"
+                           th:id="'subj_' + ${subj.id}"
+                           th:checked="${student.assignedSubjects.contains(subj)}">
+                </div>
+                <label class="sc-info flex-grow-1" th:for="'subj_' + ${subj.id}" style="cursor: pointer;">
+                    <h6 th:text="${subj.name}">Data Structures</h6>
+                    <p th:text="|${subj.code} · ${subj.credits} CR · ${subj.course}|">Code | CR | Course</p>
+                </label>
+            </div>
+            
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn-submit btn"><i class="fa-solid fa-floppy-disk me-2"></i>Save Assignments</button>
+                <a th:href="@{/history/{id}(id=${student.id})}" class="btn-back btn text-center"><i class="fa-solid fa-arrow-left me-2"></i>Cancel & Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

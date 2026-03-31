@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+            --border: rgba(255,255,255,0.08);
+            --accent: #6c63ff; --accent2: #48cae4;
+            --text: #e8eaf0; --muted: #8890a8;
+        }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Header card */
+        .student-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+        }
+        .avatar {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 700; color: #fff; flex-shrink: 0;
+        }
+
+        /* Status badges */
+        .badge-ADMISSION { background: rgba(72,202,228,.15); color: #48cae4; border: 1px solid rgba(72,202,228,.3); }
+        .badge-ACTIVE    { background: rgba(52,211,153,.15); color: #34d399; border: 1px solid rgba(52,211,153,.3); }
+        .badge-GRADUATED { background: rgba(108,99,255,.15); color: #a78bfa; border: 1px solid rgba(108,99,255,.3); }
+        .badge-DROPPED   { background: rgba(239,68,68,.15);  color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+        .status-badge { font-size: .75rem; font-weight: 600; padding: 5px 12px; border-radius: 20px; }
+
+        /* Lifecycle stepper */
+        .stepper { display: flex; align-items: center; gap: 0; margin: 24px 0; }
+        .step {
+            flex: 1; text-align: center; padding: 12px 8px;
+            border-top: 3px solid var(--border);
+            font-size: .78rem; font-weight: 600; color: var(--muted);
+            position: relative;
+        }
+        .step.done { border-top-color: var(--accent); color: var(--accent); }
+        .step.current { border-top-color: #34d399; color: #34d399; }
+        .step-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--border); margin: 0 auto 6px;
+        }
+        .step.done .step-dot   { background: var(--accent); }
+        .step.current .step-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+        /* Transition buttons */
+        .lifecycle-section {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
+        }
+        .section-label { font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+                         text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+        .btn-lifecycle {
+            border-radius: 9px; font-size: .82rem; font-weight: 600;
+            padding: 9px 18px; border: none; transition: all .2s;
+        }
+        .btn-ACTIVE    { background: rgba(52,211,153,.15); color: #34d399; border: 1px solid rgba(52,211,153,.3); }
+        .btn-ACTIVE:hover { background: #34d399; color: #fff; }
+        .btn-GRADUATED { background: rgba(108,99,255,.15); color: #a78bfa; border: 1px solid rgba(108,99,255,.3); }
+        .btn-GRADUATED:hover { background: #a78bfa; color: #fff; }
+        .btn-DROPPED   { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+        .btn-DROPPED:hover { background: #ef4444; color: #fff; }
+
+        /* Timeline */
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 9px; top: 0; bottom: 0;
+            width: 2px; background: var(--border);
+        }
+        .timeline-item { position: relative; margin-bottom: 20px; }
+        .timeline-dot {
+            position: absolute; left: -25px; top: 4px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--accent); border: 2px solid var(--bg);
+        }
+        .dot-ADMISSION { background: #48cae4; }
+        .dot-STATUS_CHANGE { background: #a78bfa; }
+        .dot-TRANSFER { background: #fbbf24; }
+        .dot-UPDATE   { background: #34d399; }
+
+        .timeline-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px 16px;
+        }
+        .tl-type { font-size: .7rem; font-weight: 700; letter-spacing: .07em;
+                   text-transform: uppercase; margin-bottom: 4px; }
+        .tl-desc { font-size: .88rem; color: var(--text); }
+        .tl-meta { font-size: .75rem; color: var(--muted); margin-top: 6px; }
+
+        /* Action btns */
+        .btn-action-sm {
+            font-size: .78rem; padding: 6px 14px; border-radius: 8px; font-weight: 500;
+            border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+            transition: all .2s;
+        }
+        .btn-action-sm:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    </style>
+</head>
+<body>
+<div class="container py-4" style="max-width: 760px;">
+
+    <!-- Back -->
+    <a th:href="@{/}" class="btn btn-sm btn-action-sm mb-3">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+    </a>
+
+    <!-- Student Header -->
+    <div class="student-header">
+        <div class="d-flex align-items-start gap-3">
+            <div class="avatar" th:text="${#strings.substring(student.name, 0, 1)}">A</div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <h4 class="mb-0 fw-700" th:text="${student.name}">Name</h4>
+                    <span class="status-badge"
+                          th:classappend="'badge-' + ${student.status.name()}"
+                          th:text="${student.status.name()}"></span>
+                </div>
+                <p class="mb-1 text-muted small" th:text="${student.email}"></p>
+                <div class="d-flex flex-wrap gap-3 mt-2">
+                    <span class="small"><i class="fa-solid fa-building-columns text-muted me-1"></i>
+                        <span th:text="${student.department}"></span></span>
+                    <span class="small"><i class="fa-solid fa-book text-muted me-1"></i>
+                        <span th:text="${student.course}"></span></span>
+                    <span class="small"><i class="fa-solid fa-calendar text-muted me-1"></i>
+                        <span th:text="${student.enrollmentDate}"></span></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/edit/{id}(id=${student.id})}" class="btn btn-sm btn-action-sm">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                <a th:href="@{/transfer/{id}(id=${student.id})}" class="btn btn-sm btn-action-sm">
+                    <i class="fa-solid fa-shuffle"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper mt-3">
+            <div class="step"
+                 th:classappend="${student.status.name() == 'ADMISSION'} ? 'current' : (${student.status.name() == 'ACTIVE' or student.status.name() == 'GRADUATED'} ? 'done' : '')">
+                <div class="step-dot"></div>ADMISSION
+            </div>
+            <div class="step"
+                 th:classappend="${student.status.name() == 'ACTIVE'} ? 'current' : (${student.status.name() == 'GRADUATED'} ? 'done' : '')">
+                <div class="step-dot"></div>ACTIVE
+            </div>
+            <div class="step"
+                 th:classappend="${student.status.name() == 'GRADUATED'} ? 'current' : ''">
+                <div class="step-dot"></div>GRADUATED
+            </div>
+            <div class="step"
+                 th:classappend="${student.status.name() == 'DROPPED'} ? 'current' : ''">
+                <div class="step-dot"></div>DROPPED
+            </div>
+        </div>
+    </div>
+
+    <!-- Lifecycle Transitions -->
+    <div class="lifecycle-section" th:if="${!#lists.isEmpty(allowedNext)}">
+        <div class="section-label"><i class="fa-solid fa-arrow-right-arrow-left me-1"></i>Change Lifecycle Status</div>
+        <div class="d-flex flex-wrap gap-2">
+            <form th:each="nextStatus : ${allowedNext}"
+                  th:action="@{/lifecycle/{id}(id=${student.id})}" method="post"
+                  class="d-inline">
+                <input type="hidden" name="newStatus" th:value="${nextStatus.name()}">
+                <input type="hidden" name="performedBy" value="Admin">
+                <button type="submit"
+                        class="btn btn-lifecycle"
+                        th:classappend="'btn-' + ${nextStatus.name()}"
+                        th:text="'→ Mark as ' + ${nextStatus.name()}"
+                        onclick="return confirm('Are you sure you want to change the status?')">
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="lifecycle-section" th:if="${#lists.isEmpty(allowedNext)}">
+        <div class="section-label">Lifecycle Status</div>
+        <p class="text-muted small mb-0">
+            <i class="fa-solid fa-lock me-1"></i>
+            This student's lifecycle is finalized — no further transitions are allowed.
+        </p>
+    </div>
+
+    <!-- Assigned Subjects -->
+    <div class="lifecycle-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="section-label m-0"><i class="fa-solid fa-book-open me-1"></i>Enrolled Subjects</div>
+            <a th:href="@{/assign-subjects/{id}(id=${student.id})}" class="btn btn-sm btn-action-sm">
+                <i class="fa-solid fa-plus-minus me-1"></i>Manage
+            </a>
+        </div>
+        <div th:if="${#lists.isEmpty(student.assignedSubjects)}" class="text-muted small">
+            No subjects assigned yet.
+        </div>
+        <div th:if="${!#lists.isEmpty(student.assignedSubjects)}" class="d-flex flex-wrap gap-2">
+            <span th:each="subj : ${student.assignedSubjects}" class="badge bg-secondary border border-secondary" style="background-color: var(--surface2) !important; color: var(--text) !important; font-weight: 500; font-size: .75rem; padding: 6px 10px;">
+                <span class="text-info me-1" th:text="${subj.code}">Code</span> 
+                <span th:text="${subj.name}">Name</span>
+                <span class="opacity-50 ms-1" th:text="'(' + ${subj.credits} + 'CR)'">(3CR)</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Academic History Timeline -->
+    <div class="lifecycle-section">
+        <div class="section-label"><i class="fa-solid fa-clock-rotate-left me-1"></i>Academic History</div>
+
+        <div th:if="${#lists.isEmpty(student.academicHistory)}" class="text-muted small">
+            No history events recorded yet.
+        </div>
+
+        <div class="timeline" th:if="${!#lists.isEmpty(student.academicHistory)}">
+            <div th:each="event : ${student.academicHistory}" class="timeline-item">
+                <div class="timeline-dot" th:classappend="'dot-' + ${event.eventType}"></div>
+                <div class="timeline-card">
+                    <div class="tl-type"
+                         th:classappend="${event.eventType == 'TRANSFER'} ? 'text-warning' :
+                                         (${event.eventType == 'STATUS_CHANGE'} ? 'text-purple' :
+                                         (${event.eventType == 'ADMISSION'} ? 'text-info' : 'text-success'))"
+                         th:text="${event.eventType}"></div>
+                    <div class="tl-desc" th:text="${event.description}"></div>
+                    <div class="tl-meta">
+                        <i class="fa-regular fa-clock me-1"></i>
+                        <span th:text="${#temporals.format(event.timestamp, 'dd MMM yyyy, HH:mm')}"></span>
+                        &nbsp;·&nbsp;
+                        <i class="fa-solid fa-user me-1"></i>
+                        <span th:text="${event.performedBy}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

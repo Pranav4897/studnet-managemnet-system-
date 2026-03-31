@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Subject Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+            --border: rgba(255,255,255,0.08); --accent: #6c63ff; --accent2: #48cae4;
+            --text: #e8eaf0; --muted: #8890a8;
+        }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        .navbar-custom { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 0; }
+        .navbar-brand-text { font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .table-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .table { color: var(--text); margin: 0; --bs-table-bg: transparent; --bs-table-color: var(--text); }
+        .table thead th { background: var(--surface2); color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--border); padding: 14px 16px; }
+        .table tbody td { border-bottom: 1px solid var(--border); padding: 14px 16px; vertical-align: middle; }
+        .table tbody tr:hover td { background: rgba(108,99,255,.05); }
+        
+        .btn-add { background: linear-gradient(135deg, var(--accent), #8b5cf6); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-weight: 600; transition: transform .2s; }
+        .btn-add:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+        .btn-action { font-size: .78rem; padding: 5px 11px; border-radius: 7px; font-weight: 500; border: 1px solid var(--border); color: var(--text); background: var(--surface2); transition: all .2s; }
+        .btn-action.delete:hover { background: #ef4444; border-color: #ef4444; color: #fff;}
+        .empty-state { padding: 80px 20px; text-align: center; color: var(--muted); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar-custom">
+    <div class="container d-flex align-items-center justify-content-between">
+        <span class="navbar-brand-text"><i class="fa-solid fa-graduation-cap me-2"></i>Student Lifecycle Manager</span>
+        <div class="d-flex gap-3 align-items-center">
+            <a th:href="@{/}" class="text-decoration-none text-muted" style="transition: color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--muted)'">Students</a>
+            <a th:href="@{/faculties}" class="text-decoration-none text-muted" style="transition: color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--muted)'">Faculties</a>
+            <a th:href="@{/subjects}" class="text-decoration-none" style="color: var(--accent); font-weight: 500;">Subjects</a>
+        </div>
+        <a th:href="@{/subjects/new}" class="btn-add btn"><i class="fa-solid fa-book-medical me-2"></i>New Subject</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h4 class="mb-4">Course Subjects</h4>
+    <div class="table-wrapper">
+        <div th:if="${subjects.size() == 0}" class="empty-state">
+            <i class="fa-solid fa-book fs-1 mb-3 opacity-50"></i>
+            <h5>No subjects found</h5>
+            <p class="small">Add subjects to build the curriculum.</p>
+        </div>
+        <table th:if="${subjects.size() > 0}" class="table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Course/Dept</th>
+                    <th>Credits</th>
+                    <th>Faculty mapped</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="subj : ${subjects}">
+                    <td class="fw-semibold text-info" th:text="${subj.code}"></td>
+                    <td th:text="${subj.name}"></td>
+                    <td th:text="${subj.course}"></td>
+                    <td><span class="badge bg-secondary" th:text="${subj.credits} + ' CR'"></span></td>
+                    <td class="text-muted" th:text="${subj.facultyName != null ? subj.facultyName : 'Unassigned'}"></td>
+                    <td class="text-center">
+                        <a th:href="@{/subjects/delete/{id}(id=${subj.id})}" class="btn-action btn delete" onclick="return confirm('Delete this subject?')">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
